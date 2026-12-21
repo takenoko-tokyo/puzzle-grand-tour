@@ -1,0 +1,5 @@
+output/
+node-path.txt
+*.log
+.env*
+!.env.example

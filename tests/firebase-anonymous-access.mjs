@@ -1,0 +1,2 @@
+import {writeFile} from 'node:fs/promises';const url='https://firestore.googleapis.com/v1/projects/puzzle-grand-tour/databases/(default)/documents/pgtFamilies/pgt-unauthenticated-probe/documents?pageSize=1';const r=await fetch(url),data=await r.json();const result={projectId:'puzzle-grand-tour',authenticated:false,status:r.status,message:data.error?.message||null,expected:403};await writeFile('output/firebase-anonymous-access-test.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result));if(r.status!==403)process.exitCode=1;
+

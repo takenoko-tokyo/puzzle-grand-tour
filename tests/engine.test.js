@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {create,rotate,place,remove,random,available} from '../src/engine.js';
+test('4 rotations preserve shape',()=>{let p=[[0,0],[1,0],[0,1]];let q=p;for(let i=0;i<4;i++)q=rotate(q);assert.deepEqual(q,p);});
+test('simultaneous row column and region score',()=>{let s=create('sudoku');s.board=Array.from({length:9},()=>Array(9).fill(0));for(let i=0;i<9;i++){s.board[0][i]=1;s.board[i][0]=1;}for(let y=0;y<3;y++)for(let x=0;x<3;x++)s.board[y][x]=1;s.board[0][0]=0;s.hand[0]=[[0,0]];assert.equal(place(s,0,0,0),true);assert.equal(s.score,100);assert.equal(s.board.flat().reduce((a,b)=>a+b),0);assert.equal(s.moves,1);});
+test('invalid placement does not consume RNG',()=>{let s=create('sudoku'),r=s.rng;assert.equal(place(s,0,-10,0),false);assert.equal(s.rng,r);});
+test('same game collapse and full clear',()=>{let s=create('same');s.board=Array.from({length:10},()=>Array(15).fill(0));s.board[9][0]=s.board[9][1]=s.board[8][0]=1;assert.ok(remove(s,0,9));assert.equal(s.score,1001);assert.ok(s.perfect);assert.ok(s.ended);assert.equal(remove(s,0,9),false);});
+test('save restores random sequence and board',()=>{let s=create('sudoku'),copy=JSON.parse(JSON.stringify(s));assert.equal(random(s),random(copy));assert.deepEqual(s.board,copy.board);assert.ok(available(s));});
+test('30 placements stop play',()=>{let s=create('sudoku');s.moves=29;s.board=Array.from({length:9},()=>Array(9).fill(0));s.hand[0]=[[0,0]];place(s,0,0,0);assert.equal(s.ended,'30個の配置完了');assert.equal(place(s,1,4,4),false);});
+import {slide,move,mergeValue} from '../src/engine.js';
+test('BLOCK GRID row+column score and no rotation',()=>{const s=create('grid');for(let i=0;i<10;i++){s.board[0][i]=1;s.board[i][0]=1;}s.board[0][0]=0;s.hand[0]=[[0,0]];place(s,0,0,0);assert.equal(s.score,31);assert.equal(s.board.flat().filter(Boolean).length,0);});
+test('number merge prevents repeated merging',()=>{const b=Array.from({length:4},()=>Array(4).fill(0));b[0]=[2,2,4,4];const o=slide(b,'left');assert.deepEqual(o.board[0],[4,8,0,0]);assert.equal(o.count,2);});
+test('THREE one-step and merge conditions',()=>{const b=Array.from({length:4},()=>Array(4).fill(0));b[0]=[0,0,1,2];assert.deepEqual(slide(b,'left',true).board[0],[0,1,2,0]);assert.equal(mergeValue(1,1,true),0);assert.equal(mergeValue(2,2,true),0);assert.equal(mergeValue(1,2,true),3);assert.equal(mergeValue(3,3,true),6);});
+test('invalid merge move preserves rng and NEXT',()=>{for(const game of ['number','three']){const s=create(game);s.board=Array.from({length:4},()=>Array(4).fill(0));s.board[0][0]=1;const before=JSON.stringify(s);assert.equal(move(s,'left'),null);assert.equal(JSON.stringify(s),before);}});
+test('terminal placement consumes no RNG or NEXT',()=>{const s=create('sudoku');s.board=Array.from({length:9},()=>Array(9).fill(0));s.moves=29;s.hand[0]=[[0,0]];const rng=s.rng,next=JSON.stringify(s.next);place(s,0,0,0);assert.equal(s.rng,rng);assert.equal(JSON.stringify(s.next),next);});
+test('THREE spawns on opposite edge',()=>{const s=create('three');s.board=Array.from({length:4},()=>Array(4).fill(0));s.board[1][1]=3;const next=s.nextTile;move(s,'left');assert.equal(s.board[1][0],3);assert.ok(s.board.some(r=>r[3]===next));});
