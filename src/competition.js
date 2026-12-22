@@ -1,4 +1,4 @@
-import {SCORING,STANDARD_TOUR,GENERATION_VERSION} from './scoring-config.js?v=0.8.0';
+import {SCORING,STANDARD_TOUR,GENERATION_VERSION} from './scoring-config.js?v=0.8.1';
 export const HUB_KEY='pgt-hub-v1';
 export function initialHub(){const id=crypto.randomUUID();return {schema:1,players:[{id,name:'プレイヤー1',autoCreated:true,createdAt:new Date().toISOString()}],activePlayer:id,records:[],tours:[],templates:[],recentSince:{},attempts:[],suspensions:{},conflicts:[]};}
 export function difficulty(s){return s.difficulty||String(s.board?.length||'default');}
