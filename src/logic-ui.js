@@ -1,4 +1,4 @@
-import {openMine,problem,loopProblems,bridgeProblems,loopTopology,changeLogic} from './logic.js?v=0.8.1';
+import {openMine,problem,loopProblems,bridgeProblems,loopTopology,changeLogic} from './logic.js?v=0.9.0';
 export const logicRules={mines:'12×12・地雷24個。最初のマスと周囲は安全。数字は周囲8マスの地雷数です。右クリックまたは旗モードで旗を切り替えます。公開数字の確定・制約比較・残り地雷数のみで解けると検証した問題だけ出題します。',loop:'数字はマスの周囲の線の本数です。全ての線を分岐のない1つの輪につなぎます。辺をタップして線、右クリックまたは×モードで除外印。通常プレイ中は正誤を示しません。検証済み30問を収録。',bridge:'島の数字と同じ本数の橋をかけ、全ての島をつなぎます。橋は上下左右、最大2本。島を順に選択するかドラッグすると0→1→2→0本。交差・島の飛び越えは不可。30問を収録。'};
 const $=q=>document.querySelector(q);let selectedIsland=null,showAnswer=false,mode=false;
 export function resetLogicView(){selectedIsland=null;showAnswer=false;mode=false;}

@@ -1,6 +1,6 @@
-import PUBLIC_FIREBASE_CONFIG from './firebase-public-config.js?v=0.8.1';
-import {APP_VERSION} from './version.js?v=0.8.1';import {stable,decideSync,encodeDocuments,applyDocument,validateFirebaseConfig} from './sync-core.js?v=0.8.1';
-import {firebaseClient} from './firebase-client.js?v=0.8.1';
+import PUBLIC_FIREBASE_CONFIG from './firebase-public-config.js?v=0.9.0';
+import {APP_VERSION} from './version.js?v=0.9.0';import {stable,decideSync,encodeDocuments,applyDocument,validateFirebaseConfig} from './sync-core.js?v=0.9.0';
+import {firebaseClient} from './firebase-client.js?v=0.9.0';
 const CONFIG_KEY='pgt-firebase-config',META_KEY='pgt-firebase-meta';
 export class AutoSync{
  constructor(host){this.host=host;this.client=null;this.running=false;this.meta={};this.status='未設定（ローカル保存）';try{this.config=JSON.parse(localStorage.getItem(CONFIG_KEY));this.meta=JSON.parse(localStorage.getItem(META_KEY))||{};}catch{}window.addEventListener('online',()=>this.run());document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.run();});this.timer=setInterval(()=>this.run(),30000);this.timer.unref?.();}
