@@ -1,6 +1,6 @@
-import {expandedLoops,expandedBridges} from './expanded-data.js?v=0.9.0';
+import {expandedLoops,expandedBridges} from './expanded-data.js?v=1.0.0';
 // Independent puzzle rules and validators. No UI or storage dependencies.
-import {random} from './engine.js?v=0.9.0';
+import {random} from './engine.js?v=1.0.0';
 const around=i=>{const x=i%12,y=Math.floor(i/12),a=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&x+dx>=0&&x+dx<12&&y+dy>=0&&y+dy<12)a.push((y+dy)*12+x+dx);return a;};
 export function mineNumbers(mines){return Array.from({length:144},(_,i)=>mines.includes(i)?-1:around(i).filter(j=>mines.includes(j)).length);}
 export function flood(open,first,read){const todo=[first];while(todo.length){const i=todo.pop();if(open[i]!==null)continue;const n=read(i);open[i]=n;if(n===0)for(const j of around(i))if(open[j]===null)todo.push(j);}}
@@ -19,7 +19,7 @@ export function bridgeEdges(islands){const out=[];islands.forEach((a,i)=>islands
 export function crossing(p,i,j){const a=p.edges[i].map(k=>p.islands[k]),b=p.edges[j].map(k=>p.islands[k]);if(a[0].x===a[1].x&&b[0].y===b[1].y)return a[0].x>Math.min(b[0].x,b[1].x)&&a[0].x<Math.max(b[0].x,b[1].x)&&b[0].y>Math.min(a[0].y,a[1].y)&&b[0].y<Math.max(a[0].y,a[1].y);if(a[0].y===a[1].y&&b[0].x===b[1].x)return crossing(p,j,i);return false;}
 export function bridgeComplete(p,v){return p.islands.every((a,k)=>p.edges.reduce((n,e,i)=>n+(e.includes(k)?v[i]:0),0)===a.n)&&!p.edges.some((e,i)=>v[i]&&p.edges.some((f,j)=>v[j]&&crossing(p,i,j)))&&connected(p.edges,v,p.islands.length,true);}
 export function countBridge(p,limit=2){let count=0,nodes=0;const incident=p.islands.map((_,i)=>p.edges.map((e,j)=>e.includes(i)?j:-1).filter(j=>j>=0));function search(v){if(++nodes>200000)throw Error('bridge validation budget exceeded');let changed=true;while(changed){changed=false;for(let i=0;i<v.length;i++)if(v[i]>0)for(let j=0;j<v.length;j++)if(crossing(p,i,j)){if(v[j]>0)return;if(v[j]===-1){v[j]=0;changed=true;}}for(let k=0;k<incident.length;k++){const es=incident[k],sum=es.reduce((n,i)=>n+Math.max(0,v[i]),0),u=es.filter(i=>v[i]<0),need=p.islands[k].n-sum;if(need<0||need>u.length*2)return;if(u.length&&(need===0||need===u.length*2||u.length===1)){const n=u.length===1?need:need===0?0:2;u.forEach(i=>v[i]=n);changed=true;}}}const i=v.indexOf(-1);if(i<0){if(bridgeComplete(p,v))count++;return;}for(let n=0;n<=2;n++){const w=v.slice();w[i]=n;search(w);if(count>=limit)return;}}search(Array(p.edges.length).fill(-1));return {count,nodes};}
-import legacyBridges from './bridge-data.js?v=0.9.0';
+import legacyBridges from './bridge-data.js?v=1.0.0';
 export const bridgeProblems=[...legacyBridges,...expandedBridges];
 export function createLogic(game,seed){const s={game,id:crypto.randomUUID(),ruleVersion:1,seed,rng:seed,score:0,moves:0,undos:0,elapsed:0,mode:'single',startedAt:new Date().toISOString(),ended:null,endedAt:null,history:[],bankVersion:1,board:Array.from({length:game==='mines'?12:7},()=>Array(game==='mines'?12:7).fill(0))};if(game==='mines'){s.ruleVersion=2;s.open=Array(144).fill(null);s.flags=Array(144).fill(false);}else{const list=game==='loop'?loopProblems:bridgeProblems,p=list[Math.floor(random(s)*list.length)];s.problemId=p.id;s.bankVersion=p.bankVersion||1;s.difficulty=game==='loop'?(p.bankVersion===2?'7-標準':'7-入門'):'7-標準';s.values=Array(game==='loop'?p.solution.length:p.edges.length).fill(0);}return s;}
 export function problem(s){return (s.game==='loop'?loopProblems:bridgeProblems).find(p=>p.id===s.problemId);}

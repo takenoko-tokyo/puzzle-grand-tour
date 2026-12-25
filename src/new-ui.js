@@ -1,4 +1,4 @@
-import {newProblem,addRectangle,deleteRectangle,markTents,undoNew} from './new-state.js?v=0.9.0';import {rectCells,tentsIncompleteReasons} from './new-puzzles.js?v=0.9.0';
+import {newProblem,addRectangle,deleteRectangle,markTents,undoNew} from './new-state.js?v=1.0.0';import {rectCells,tentsIncompleteReasons} from './new-puzzles.js?v=1.0.0';
 const treeIcon='<svg viewBox="0 0 32 32" class="puzzle-icon" aria-hidden="true"><path fill="currentColor" d="M16 2 6 15h5L4 24h10v6h4v-6h10l-7-9h5Z"/></svg>',tentIcon='<svg viewBox="0 0 32 32" class="puzzle-icon" aria-hidden="true"><path fill="currentColor" d="M16 4 2 28h28Z"/><path fill="#4e3a33" d="m16 16-6 12h12Z"/><path stroke="#fff0bb" stroke-width="1.2" fill="none" d="m4 26 12-20 12 20"/></svg>';
 const $=q=>document.querySelector(q);let anchor=null,mode=false,answer=false;
 export function resetNewView(){anchor=null;mode=false;answer=false;}
