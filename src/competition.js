@@ -1,5 +1,5 @@
-import {RECORD_EPOCH,CURRENT_HUB_KEY} from './record-reset.js?v=1.0.0';
-import {SCORING,STANDARD_TOUR,GENERATION_VERSION,TOUR_NAME,AVAILABLE_GAMES} from './scoring-config.js?v=1.0.0';
+import {RECORD_EPOCH,CURRENT_HUB_KEY} from './record-reset.js?v=1.0.1';
+import {SCORING,STANDARD_TOUR,GENERATION_VERSION,TOUR_NAME,AVAILABLE_GAMES} from './scoring-config.js?v=1.0.1';
 export const HUB_KEY=CURRENT_HUB_KEY;
 export function initialHub(){const id=crypto.randomUUID();return {schema:1,competitionEpoch:RECORD_EPOCH,players:[{id,name:'プレイヤー1',autoCreated:true,createdAt:new Date().toISOString()}],activePlayer:id,records:[],tours:[],templates:[],recentSince:{},attempts:[],suspensions:{},conflicts:[]};}
 export function difficulty(s){return s.difficulty||String(s.board?.length||'default');}
